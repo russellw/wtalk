@@ -6,7 +6,7 @@ wtalk is a simple Windows program with a text box and two buttons. Record your s
 
 ## Dependencies
 - [whisper.cpp](https://github.com/ggerganov/whisper.cpp) cloned alongside this repo at `C:\whisper.cpp`
-- The `base.en` model at `C:\whisper.cpp\ggml-base.en.bin`
+- The `base.en` model: wtalk looks for `ggml-base.en.bin` next to `wtalk.exe` first, then falls back to `C:\whisper.cpp\ggml-base.en.bin`. Download it from [Hugging Face](https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin).
 - Visual Studio (for the MSVC compiler)
 
 ## Building

@@ -17,7 +17,8 @@
 #define IDC_CUT  3
 #define HOTKEY_RAISE 1
 
-static const char* MODEL_PATH = "C:\\whisper.cpp\\ggml-base.en.bin";
+static const wchar_t* MODEL_NAME     = L"ggml-base.en.bin";
+static const wchar_t* MODEL_FALLBACK = L"C:\\whisper.cpp\\ggml-base.en.bin";
 static const int SAMPLE_RATE = 16000;
 static const int NUM_BUFS    = 8;
 static const int BUF_SAMPLES = SAMPLE_RATE / 10;  // 100 ms
@@ -58,12 +59,29 @@ static void requeue(WAVEHDR* hdr) {
     g_outstanding++;
 }
 
+static void exe_relative(const wchar_t* name, wchar_t* out) {
+    GetModuleFileNameW(nullptr, out, MAX_PATH);
+    wchar_t* slash = wcsrchr(out, L'\\');
+    if (slash) wcscpy(slash + 1, name);
+    else wcscpy(out, name);
+}
+
+// Prefer the model next to the executable, as shipped in the release zip;
+// fall back to the whisper.cpp checkout used by the build instructions.
+static std::string find_model() {
+    wchar_t path[MAX_PATH];
+    exe_relative(MODEL_NAME, path);
+    if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
+        wcscpy(path, MODEL_FALLBACK);
+
+    char narrow[MAX_PATH * 2];
+    int n = WideCharToMultiByte(CP_ACP, 0, path, -1, narrow, sizeof(narrow), nullptr, nullptr);
+    return n > 0 ? std::string(narrow) : std::string();
+}
+
 static void append_to_log(const std::string& text) {
     wchar_t path[MAX_PATH];
-    GetModuleFileNameW(nullptr, path, MAX_PATH);
-    wchar_t* slash = wcsrchr(path, L'\\');
-    if (slash) wcscpy(slash + 1, L"wtalk.log");
-    else wcscpy(path, L"wtalk.log");
+    exe_relative(L"wtalk.log", path);
 
     FILE* f = _wfopen(path, L"ab");
     if (!f) return;
@@ -185,9 +203,14 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         };
         g_hAccel = CreateAcceleratorTableW(accels, 2);
 
-        g_ctx = whisper_init_from_file_with_params(MODEL_PATH, whisper_context_default_params());
+        g_ctx = whisper_init_from_file_with_params(find_model().c_str(),
+                                                   whisper_context_default_params());
         if (!g_ctx) {
-            MessageBoxW(hwnd, L"Failed to load whisper model", L"wtalk", MB_ICONERROR);
+            MessageBoxW(hwnd,
+                L"Failed to load the whisper model.\n\n"
+                L"Put ggml-base.en.bin in the same folder as wtalk.exe. Download it from:\n"
+                L"https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin",
+                L"wtalk", MB_ICONERROR);
             return -1;
         }
         RegisterHotKey(hwnd, HOTKEY_RAISE, 0, VK_ADD);
