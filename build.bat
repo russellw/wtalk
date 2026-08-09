@@ -13,3 +13,4 @@ cl /nologo /EHsc /std:c++17 /O2 /W3 /MT ^
    whisper.lib ggml.lib ggml-base.lib ggml-cpu.lib ^
    winmm.lib user32.lib gdi32.lib kernel32.lib advapi32.lib ^
    /OUT:wtalk.exe
+del wtalk.obj
