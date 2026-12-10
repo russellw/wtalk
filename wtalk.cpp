@@ -18,7 +18,7 @@
 #define HOTKEY_F10   2
 
 static const wchar_t* MODEL_NAME     = L"ggml-base.en.bin";
-static const wchar_t* MODEL_FALLBACK = L"C:\\whisper.cpp\\ggml-base.en.bin";
+static const wchar_t* MODEL_FALLBACK = L"..\\whisper.cpp\\ggml-base.en.bin";
 static const int SAMPLE_RATE = 16000;
 static const int NUM_BUFS    = 8;
 static const int BUF_SAMPLES = SAMPLE_RATE / 10;  // 100 ms
@@ -67,12 +67,13 @@ static void exe_relative(const wchar_t* name, wchar_t* out) {
 }
 
 // Prefer the model next to the executable, as shipped in the release zip;
-// fall back to the whisper.cpp checkout used by the build instructions.
+// fall back to the whisper.cpp checkout next to the project directory,
+// as used by the build instructions.
 static std::string find_model() {
     wchar_t path[MAX_PATH];
     exe_relative(MODEL_NAME, path);
     if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES)
-        wcscpy(path, MODEL_FALLBACK);
+        exe_relative(MODEL_FALLBACK, path);
 
     char narrow[MAX_PATH * 2];
     int n = WideCharToMultiByte(CP_ACP, 0, path, -1, narrow, sizeof(narrow), nullptr, nullptr);
