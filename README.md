@@ -30,3 +30,6 @@ cmake --build build --config Release
 | Copy text to clipboard and clear, then minimize | Cut to Clipboard | F12 |
 
 Transcription runs on a background thread so the UI stays responsive while the model processes audio.
+
+## Starting with Windows
+Run `add-to-startup.bat` from the folder that holds `wtalk.exe`. It puts a shortcut in your Startup folder, so wtalk starts minimized each time you sign in, ready for Numpad + or F10. It needs no administrator rights. To undo it, delete `wtalk.lnk` from the folder that opens when you type `shell:startup` in the Run dialog (Win+R).
