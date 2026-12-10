@@ -15,13 +15,11 @@ From a VS developer command prompt in the repo directory:
 build.bat
 ```
 
-whisper.cpp must be built first as a static library with the static CRT:
+whisper.cpp must be built first as a static library with the static CRT. From the same prompt:
 ```
-cd ..\whisper.cpp
-rmdir /s /q build
-cmake -B build -DWHISPER_BUILD_EXAMPLES=ON -DBUILD_SHARED_LIBS=OFF "-DCMAKE_CXX_FLAGS_RELEASE=/MT /O2 /Ob2 /DNDEBUG" "-DCMAKE_C_FLAGS_RELEASE=/MT /O2 /Ob2 /DNDEBUG"
-cmake --build build --config Release
+build-whisper.bat
 ```
+This deletes any existing `build` directory in whisper.cpp and rebuilds it from scratch.
 
 ## Usage
 | Action | Button | Shortcut |
