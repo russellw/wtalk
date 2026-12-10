@@ -15,6 +15,7 @@
 #define IDC_BTN  2
 #define IDC_CUT  3
 #define HOTKEY_RAISE 1
+#define HOTKEY_F10   2
 
 static const wchar_t* MODEL_NAME     = L"ggml-base.en.bin";
 static const wchar_t* MODEL_FALLBACK = L"C:\\whisper.cpp\\ggml-base.en.bin";
@@ -175,10 +176,9 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         SendMessageW(g_hCut,  WM_SETFONT, (WPARAM)g_hFont, FALSE);
 
         ACCEL accels[] = {
-            { FVIRTKEY, VK_F10, IDC_BTN },
             { FVIRTKEY, VK_F12, IDC_CUT },
         };
-        g_hAccel = CreateAcceleratorTableW(accels, 2);
+        g_hAccel = CreateAcceleratorTableW(accels, 1);
 
         g_ctx = whisper_init_from_file_with_params(find_model().c_str(),
                                                    whisper_context_default_params());
@@ -191,6 +191,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
             return -1;
         }
         RegisterHotKey(hwnd, HOTKEY_RAISE, 0, VK_ADD);
+        RegisterHotKey(hwnd, HOTKEY_F10,   0, VK_F10);
         return 0;
     }
     case WM_SIZE:
@@ -237,7 +238,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     }
     case WM_HOTKEY:
-        if (wp == HOTKEY_RAISE) {
+        if (wp == HOTKEY_RAISE || wp == HOTKEY_F10) {
             ShowWindow(g_hMain, SW_RESTORE);
             SetForegroundWindow(g_hMain);
             if (g_state == IDLE)
@@ -248,6 +249,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
         return 0;
     case WM_DESTROY:
         UnregisterHotKey(g_hMain, HOTKEY_RAISE);
+        UnregisterHotKey(g_hMain, HOTKEY_F10);
         if (g_ctx) whisper_free(g_ctx);
         if (g_hFont) DeleteObject(g_hFont);
         PostQuitMessage(0);

@@ -26,8 +26,7 @@ cmake --build build --config Release
 ## Usage
 | Action | Button | Shortcut |
 |---|---|---|
-| Raise window and start/stop recording | — | Numpad + (global) |
-| Start / stop recording | Record / Stop | F10 |
+| Raise window and start/stop recording | Record / Stop | Numpad + or F10 (global) |
 | Copy text to clipboard and clear, then minimize | Cut to Clipboard | F12 |
 
 Transcription runs on a background thread so the UI stays responsive while the model processes audio.
